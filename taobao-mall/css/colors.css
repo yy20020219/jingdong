@@ -1,0 +1,36 @@
+/* 淘宝风格颜色变量 */
+:root {
+  /* 主色调 */
+  --primary-color: #FF4400;
+  --primary-hover-color: #E63900;
+  
+  /* 辅助色 */
+  --secondary-light-orange: #FFE8E0;
+  --secondary-light-gray: #F5F5F5;
+  --secondary-dark-gray: #666666;
+  --secondary-black: #333333;
+  
+  /* 背景色 */
+  --background-color: #F5F5F5;
+  --card-background: #FFFFFF;
+  
+  /* 文字颜色 */
+  --text-title: #333333;
+  --text-body: #666666;
+  --text-auxiliary: #999999;
+  --text-price: #FF4400;
+  
+  /* 边框颜色 */
+  --border-color: #EEEEEE;
+  --border-secondary: #CCCCCC;
+  
+  /* 按钮样式 */
+  --button-primary-bg: #FF4400;
+  --button-primary-hover: #E63900;
+  --button-secondary-bg: #FFFFFF;
+  --button-secondary-hover: #F0F0F0;
+  
+  /* 动画时间 */
+  --transition-fast: 0.2s;
+  --transition-medium: 0.3s;
+}

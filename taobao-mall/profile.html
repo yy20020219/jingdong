@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>个人中心 - 淘宝风格购物商城</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="css/common.css">
+  <style>
+    /* 个人中心页特定样式 */
+    .top-bar {
+      background-color: var(--secondary-light-gray);
+      padding: 8px 0;
+      font-size: 12px;
+      border-bottom: 1px solid var(--border-color);
+    }
+    
+    .top-bar .container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .top-bar-left {
+      display: flex;
+      gap: 20px;
+    }
+    
+    .top-bar-right {
+      display: flex;
+      gap: 20px;
+    }
+    
+    .top-bar a {
+      color: var(--text-auxiliary);
+    }
+    
+    .top-bar a:hover {
+      color: var(--primary-color);
+    }
+    
+    .header {
+      background-color: var(--card-background);
+      padding: 15px 0;
+    }
+    
+    .header .container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .logo {
+      font-size: 28px;
+      font-weight: bold;
+      color: var(--primary-color);
+      cursor: pointer;
+    }
+    
+    .header-title {
+      font-size: 20px;
+      font-weight: bold;
+      color: var(--text-title);
+      border-left: 2px solid var(--border-color);
+      padding-left: 15px;
+    }
+    
+    /* 个人中心主体区域 */
+    .profile-main {
+      padding: 20px 0;
+      min-height: calc(100vh - 200px);
+    }
+    
+    .profile-container {
+      display: flex;
+      gap: 20px;
+    }
+    
+    /* 左侧菜单 */
+    .sidebar {
+      flex: 0 0 220px;
+      background-color: var(--card-background);
+      border-radius: 8px;
+      overflow: hidden;
+      position: sticky;
+      top: 20px;
+    }
+    
+    .sidebar-section {
+      border-bottom: 1px solid var(--border-color);
+    }
+    
+    .sidebar-section:last-child {
+      border-bottom: none;
+    }
+    
+    .sidebar-section h3 {
+      padding: 15px 20px;
+      font-size: 14px;
+      color: var(--text-title);
+      font-weight: bold;
+      background-color: var(--secondary-light-gray);
+    }
+    
+    .sidebar-menu {
+      padding: 10px 0;
+    }
+    
+    .sidebar-item {
+      display: flex;
+      align-items: center;
+      padding: 12px 20px;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      font-size: 14px;
+      color: var(--text-body);
+    }
+    
+    .sidebar-item:hover {
+      background-color: var(--secondary-light-orange);
+      color: var(--primary-color);
+    }
+    
+    .sidebar-item.active {
+      background-color: var(--secondary-light-orange);
+      color: var(--primary-color);
+      border-left: 3px solid var(--primary-color);
+    }
+    
+    .sidebar-item i {
+      width: 20px;
+      margin-right: 10px;
+      font-size: 16px;
+    }
+    
+    .sidebar-item .badge {
+      background-color: var(--primary-color);
+      color: white;
+      font-size: 12px;
+      padding: 2px 6px;
+      border-radius: 10px;
+      margin-left: auto;
+    }
+    
+    /* 右侧内容区域 */
+    .content-area {
+      flex: 1;
+    }
+    
+    /* 用户信息卡片 */
+    .user-info-card {
+      background: linear-gradient(135deg, var(--primary-color) 0%, #FF6B35 100%);
+      border-radius: 8px;
+      padding: 30px;
+      color: white;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 30px;
+    }
+    
+    .user-avatar {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      background-color: rgba(255, 255, 255, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 40px;
+      border: 3px solid rgba(255, 255, 255, 0.5);
+    }
+    
+    .user-details {
+      flex: 1;
+    }
+    
+    .user-name {
+      font-size: 24px;
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+    
+    .user-level {
+      display: inline-block;
+      background-color: rgba(255, 255, 255, 0.2);
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      margin-right: 10px;
+    }
+    
+    .user-stats {
+      display: flex;
+      gap: 40px;
+      margin-top: 15px;
+    }
+    
+    .stat-item {
+      text-align: center;
+    }
+    
+    .stat-value {
+      font-size: 24px;
+      font-weight: bold;
+    }
+    
+    .stat-label {
+      font-size: 12px;
+      opacity: 0.9;
+    }
+    
+    .user-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    
+    .action-btn-small {
+      padding: 8px 20px;
+      border: 1px solid rgba(255, 255, 255, 0.5);
+      background-color: transparent;
+      color: white;
+      border-radius: 4px;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+    
+    .action-btn-small:hover {
+      background-color: rgba(255, 255, 255, 0.2);
+    }
+    
+    /* 订单快捷入口 */
+    .order-quick-actions {
+      background-color: var(--card-background);
+      border-radius: 8px;
+      padding: 25px;
+      margin-bottom: 20px;
+    }
+    
+    .section-title {
+      font-size: 16px;
+      color: var(--text-title);
+      font-weight: bold;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .section-title a {
+      font-size: 14px;
+      color: var(--text-auxiliary);
+      font-weight: normal;
+      transition: color var(--transition-fast);
+    }
+    
+    .section-title a:hover {
+      color: var(--primary-color);
+    }
+    
+    .order-actions {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 20px;
+    }
+    
+    .order-action {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+    
+    .order-action:hover {
+      background-color: var(--secondary-light-gray);
+    }
+    
+    .order-action i {
+      font-size: 32px;
+      color: var(--text-body);
+      transition: color var(--transition-fast);
+    }
+    
+    .order-action:hover i {
+      color: var(--primary-color);
+    }
+    
+    .order-action span {
+      font-size: 14px;
+      color: var(--text-body);
+    }
+    
+    .order-action .count {
+      font-size: 12px;
+      color: var(--primary-color);
+      font-weight: bold;
+    }
+    
+    /* 常用功能 */
+    .common-functions {
+      background-color: var(--card-background);
+      border-radius: 8px;
+      padding: 25px;
+      margin-bottom: 20px;
+    }
+    
+    .functions-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 15px;
+    }
+    
+    .function-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 15px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+    
+    .function-item:hover {
+      background-color: var(--secondary-light-gray);
+    }
+    
+    .function-item i {
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      background-color: var(--secondary-light-orange);
+      color: var(--primary-color);
+    }
+    
+    .function-item .info {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    
+    .function-item .name {
+      font-size: 14px;
+      color: var(--text-title);
+      font-weight: 500;
+    }
+    
+    .function-item .desc {
+      font-size: 12px;
+      color: var(--text-auxiliary);
+    }
+    
+    /* 我的收藏 */
+    .my-favorites {
+      background-color: var(--card-background);
+      border-radius: 8px;
+      padding: 25px;
+      margin-bottom: 20px;
+    }
+    
+    .favorites-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 15px;
+    }
+    
+    .favorite-item {
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+    
+    .favorite-item:hover {
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+      transform: translateY(-3px);
+    }
+    
+    .favorite-item img {
+      width: 100%;
+      height: 150px;
+      object-fit: cover;
+    }
+    
+    .favorite-item .info {
+      padding: 10px;
+    }
+    
+    .favorite-item .title {
+      font-size: 13px;
+      color: var(--text-title);
+      margin-bottom: 8px;
+      height: 36px;
+      overflow: hidden;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+    }
+    
+    .favorite-item .price {
+      font-size: 16px;
+      font-weight: bold;
+      color: var(--primary-color);
+    }
+    
+    .empty-favorites {
+      text-align: center;
+      padding: 50px 20px;
+      color: var(--text-auxiliary);
+    }
+    
+    .empty-favorites i {
+      font-size: 60px;
+      margin-bottom: 15px;
+      opacity: 0.5;
+    }
+    
+    .empty-favorites p {
+      margin-bottom: 20px;
+    }
+    
+    /* 最近浏览 */
+    .recent-views {
+      background-color: var(--card-background);
+      border-radius: 8px;
+      padding: 25px;
+    }
+    
+    .views-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 15px;
+    }
+    
+    .view-item {
+      text-align: center;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+    
+    .view-item:hover {
+      transform: translateY(-3px);
+    }
+    
+    .view-item img {
+      width: 100%;
+      height: 120px;
+      object-fit: cover;
+      border-radius: 4px;
+      margin-bottom: 10px;
+    }
+    
+    .view-item .price {
+      font-size: 14px;
+      font-weight: bold;
+      color: var(--primary-color);
+    }
+    
+    /* 安全退出按钮 */
+    .logout-btn {
+      margin-top: 20px;
+      width: 100%;
+    }
+    
+    /* 响应式调整 */
+    @media (max-width: 1200px) {
+      .favorites-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      
+      .views-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+      
+      .functions-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+    
+    @media (max-width: 992px) {
+      .profile-container {
+        flex-direction: column;
+      }
+      
+      .sidebar {
+        position: static;
+        flex: 1;
+      }
+      
+      .sidebar-menu {
+        display: flex;
+        flex-wrap: wrap;
+      }
+      
+      .sidebar-item {
+        flex: 1;
+        min-width: 150px;
+      }
+      
+      .user-info-card {
+        flex-wrap: wrap;
+      }
+      
+      .order-actions {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      
+      .favorites-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      
+      .views-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      
+      .functions-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    
+    @media (max-width: 768px) {
+      .header .container {
+        flex-wrap: wrap;
+        gap: 15px;
+      }
+      
+      .header-title {
+        display: none;
+      }
+      
+      .user-info-card {
+        flex-direction: column;
+        text-align: center;
+      }
+      
+      .user-stats {
+        justify-content: center;
+      }
+      
+      .user-actions {
+        flex-direction: row;
+      }
+      
+      .order-actions {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      
+      .sidebar-item {
+        min-width: 120px;
+      }
+      
+      .favorites-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      
+      .views-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      
+      .functions-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- 顶部导航栏 -->
+  <div class="top-bar">
+    <div class="container">
+      <div class="top-bar-left">
+        <a href="#"><i class="fas fa-map-marker-alt"></i> 上海</a>
+        <a href="#">手机淘宝</a>
+        <a href="#">我的淘宝</a>
+      </div>
+      <div class="top-bar-right">
+        <a href="index.html">首页</a>
+        <a href="cart.html">购物车</a>
+        <a href="#">卖家中心</a>
+        <a href="#">联系客服</a>
+        <a href="#">网站导航</a>
+      </div>
+    </div>
+  </div>
+  
+  <!-- 头部区域 -->
+  <div class="header">
+    <div class="container">
+      <div class="logo" onclick="window.location.href='index.html'">
+        <i class="fas fa-store"></i> 淘宝商城
+      </div>
+      
+      <div class="header-title">
+        我的淘宝
+      </div>
+    </div>
+  </div>
+  
+  <!-- 个人中心主体区域 -->
+  <div class="container profile-main">
+    <div class="profile-container">
+      <!-- 左侧菜单 -->
+      <div class="sidebar">
+        <div class="sidebar-section">
+          <h3>我的交易</h3>
+          <div class="sidebar-menu">
+            <div class="sidebar-item active" data-tab="orders">
+              <i class="fas fa-file-alt"></i>
+              <span>我的订单</span>
+              <span class="badge">3</span>
+            </div>
+            <div class="sidebar-item" data-tab="pending-payment">
+              <i class="fas fa-wallet"></i>
+              <span>待付款</span>
+              <span class="badge">2</span>
+            </div>
+            <div class="sidebar-item" data-tab="pending-shipment">
+              <i class="fas fa-box"></i>
+              <span>待发货</span>
+            </div>
+            <div class="sidebar-item" data-tab="pending-receipt">
+              <i class="fas fa-truck"></i>
+              <span>待收货</span>
+              <span class="badge">1</span>
+            </div>
+            <div class="sidebar-item" data-tab="pending-review">
+              <i class="fas fa-star"></i>
+              <span>待评价</span>
+            </div>
+            <div class="sidebar-item" data-tab="refunds">
+              <i class="fas fa-undo"></i>
+              <span>退款/售后</span>
+            </div>
+          </div>
+        </div>
+        
+        <div class="sidebar-section">
+          <h3>我的资产</h3>
+          <div class="sidebar-menu">
+            <div class="sidebar-item" data-tab="favorites">
+              <i class="fas fa-heart"></i>
+              <span>我的收藏</span>
+            </div>
+            <div class="sidebar-item" data-tab="footprints">
+              <i class="fas fa-history"></i>
+              <span>浏览记录</span>
+            </div>
+            <div class="sidebar-item" data-tab="coupons">
+              <i class="fas fa-ticket-alt"></i>
+              <span>优惠券</span>
+              <span class="badge">5</span>
+            </div>
+            <div class="sidebar-item" data-tab="points">
+              <i class="fas fa-coins"></i>
+              <span>积分中心</span>
+            </div>
+          </div>
+        </div>
+        
+        <div class="sidebar-section">
+          <h3>账户设置</h3>
+          <div class="sidebar-menu">
+            <div class="sidebar-item" data-tab="profile">
+              <i class="fas fa-user-cog"></i>
+              <span>个人信息</span>
+            </div>
+            <div class="sidebar-item" data-tab="security">
+              <i class="fas fa-shield-alt"></i>
+              <span>安全设置</span>
+            </div>
+            <div class="sidebar-item" data-tab="address">
+              <i class="fas fa-map-marker-alt"></i>
+              <span>收货地址</span>
+            </div>
+            <div class="sidebar-item" data-tab="messages">
+              <i class="fas fa-envelope"></i>
+              <span>消息中心</span>
+            </div>
+          </div>
+        </div>
+        
+        <div class="sidebar-section">
+          <div class="sidebar-menu">
+            <button class="btn btn-secondary logout-btn" id="logout-btn">
+              <i class="fas fa-sign-out-alt"></i> 退出登录
+            </button>
+          </div>
+        </div>
+      </div>
+      
+      <!-- 右侧内容区域 -->
+      <div class="content-area">
+        <!-- 用户信息卡片 -->
+        <div class="user-info-card">
+          <div class="user-avatar">
+            <i class="fas fa-user"></i>
+          </div>
+          <div class="user-details">
+            <div class="user-name" id="user-name">淘宝用户</div>
+            <div>
+              <span class="user-level"><i class="fas fa-crown"></i> VIP会员</span>
+              <span class="user-level"><i class="fas fa-gem"></i> 钻石买家</span>
+            </div>
+            <div class="user-stats">
+              <div class="stat-item">
+                <div class="stat-value" id="favorite-count">0</div>
+                <div class="stat-label">收藏商品</div>
+              </div>
+              <div class="stat-item">
+                <div class="stat-value">5</div>
+                <div class="stat-label">优惠券</div>
+              </div>
+              <div class="stat-item">
+                <div class="stat-value">1,280</div>
+                <div class="stat-label">积分</div>
+              </div>
+              <div class="stat-item">
+                <div class="stat-value">12</div>
+                <div class="stat-label">订单</div>
+              </div>
+            </div>
+          </div>
+          <div class="user-actions">
+            <button class="action-btn-small" id="edit-profile-btn">
+              <i class="fas fa-edit"></i> 编辑资料
+            </button>
+            <button class="action-btn-small" id="settings-btn">
+              <i class="fas fa-cog"></i> 账户设置
+            </button>
+          </div>
+        </div>
+        
+        <!-- 订单快捷入口 -->
+        <div class="order-quick-actions">
+          <div class="section-title">
+            <span>我的订单</span>
+            <a href="#">查看全部订单 <i class="fas fa-chevron-right"></i></a>
+          </div>
+          <div class="order-actions">
+            <div class="order-action">
+              <i class="fas fa-wallet"></i>
+              <span>待付款</span>
+              <span class="count">2笔</span>
+            </div>
+            <div class="order-action">
+              <i class="fas fa-box"></i>
+              <span>待发货</span>
+            </div>
+            <div class="order-action">
+              <i class="fas fa-truck"></i>
+              <span>待收货</span>
+              <span class="count">1笔</span>
+            </div>
+            <div class="order-action">
+              <i class="fas fa-star"></i>
+              <span>待评价</span>
+            </div>
+            <div class="order-action">
+              <i class="fas fa-undo"></i>
+              <span>退款/售后</span>
+            </div>
+          </div>
+        </div>
+        
+        <!-- 常用功能 -->
+        <div class="common-functions">
+          <div class="section-title">
+            <span>常用功能</span>
+          </div>
+          <div class="functions-grid">
+            <div class="function-item">
+              <i class="fas fa-heart"></i>
+              <div class="info">
+                <div class="name">我的收藏</div>
+                <div class="desc">查看收藏的商品</div>
+              </div>
+            </div>
+            <div class="function-item">
+              <i class="fas fa-history"></i>
+              <div class="info">
+                <div class="name">浏览记录</div>
+                <div class="desc">查看历史浏览</div>
+              </div>
+            </div>
+            <div class="function-item">
+              <i class="fas fa-ticket-alt"></i>
+              <div class="info">
+                <div class="name">我的优惠券</div>
+                <div class="desc">查看可用优惠券</div>
+              </div>
+            </div>
+            <div class="function-item">
+              <i class="fas fa-coins"></i>
+              <div class="info">
+                <div class="name">积分中心</div>
+                <div class="desc">积分兑换好礼</div>
+              </div>
+            </div>
+            <div class="function-item">
+              <i class="fas fa-map-marker-alt"></i>
+              <div class="info">
+                <div class="name">收货地址</div>
+                <div class="desc">管理收货地址</div>
+              </div>
+            </div>
+            <div class="function-item">
+              <i class="fas fa-shield-alt"></i>
+              <div class="info">
+                <div class="name">安全设置</div>
+                <div class="desc">保护账户安全</div>
+              </div>
+            </div>
+            <div class="function-item">
+              <i class="fas fa-headset"></i>
+              <div class="info">
+                <div class="name">客服中心</div>
+                <div class="desc">在线客服咨询</div>
+              </div>
+            </div>
+            <div class="function-item">
+              <i class="fas fa-question-circle"></i>
+              <div class="info">
+                <div class="name">帮助中心</div>
+                <div class="desc">常见问题解答</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- 我的收藏 -->
+        <div class="my-favorites" id="favorites-section">
+          <div class="section-title">
+            <span>我的收藏</span>
+            <a href="#">查看全部 <i class="fas fa-chevron-right"></i></a>
+          </div>
+          <div class="favorites-grid" id="favorites-grid">
+            <!-- 收藏商品将由JavaScript动态生成 -->
+          </div>
+        </div>
+        
+        <!-- 最近浏览 -->
+        <div class="recent-views">
+          <div class="section-title">
+            <span>最近浏览</span>
+            <a href="#">查看全部 <i class="fas fa-chevron-right"></i></a>
+          </div>
+          <div class="views-grid" id="views-grid">
+            <!-- 浏览记录将由JavaScript动态生成 -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- 页脚 -->
+  <div class="footer" style="margin-top: 0;">
+    <div class="container">
+      <div class="footer-bottom">
+        <p>© 2024 淘宝商城 版权所有 | 网络文化经营许可证 沪网文[2024]0000-000号</p>
+        <p>客服热线：400-123-4567 | 工作时间：9:00-21:00</p>
+      </div>
+    </div>
+  </div>
+  
+  <!-- 弹窗提示 -->
+  <div class="toast" id="toast"></div>
+  
+  <script src="js/data.js"></script>
+  <script src="js/utils.js"></script>
+  <script>
+    // 个人中心页特定JavaScript
+    document.addEventListener('DOMContentLoaded', function() {
+      // 检查登录状态
+      if (!isLoggedIn()) {
+        showToast('请先登录', 'error');
+        setTimeout(() => {
+          window.location.href = 'login.html';
+        }, 1500);
+        return;
+      }
+      
+      // 初始化购物车数量
+      updateCartCount();
+      
+      // 显示用户信息
+      displayUserInfo();
+      
+      // 渲染收藏商品
+      renderFavorites();
+      
+      // 渲染最近浏览
+      renderRecentViews();
+      
+      // 绑定事件
+      bindEvents();
+    });
+    
+    // 显示用户信息
+    function displayUserInfo() {
+      const user = getCurrentUser();
+      
+      if (user) {
+        document.getElementById('user-name').textContent = user.username;
+      }
+      
+      // 显示收藏数量
+      const favorites = getFavorites();
+      document.getElementById('favorite-count').textContent = favorites.length;
+    }
+    
+    // 渲染收藏商品
+    function renderFavorites() {
+      const favorites = getFavorites();
+      const favoritesGrid = document.getElementById('favorites-grid');
+      const favoritesSection = document.getElementById('favorites-section');
+      
+      if (favorites.length === 0) {
+        favoritesGrid.innerHTML = `
+          <div class="empty-favorites" style="grid-column: 1 / -1;">
+            <i class="far fa-heart"></i>
+            <p>您还没有收藏任何商品</p>
+            <button class="btn btn-primary" onclick="window.location.href='index.html'">
+              去逛逛
+            </button>
+          </div>
+        `;
+        return;
+      }
+      
+      // 获取收藏商品信息
+      const favoriteProducts = favorites
+        .map(id => getProductDetail(id))
+        .filter(product => product !== undefined)
+        .slice(0, 4); // 只显示前4个
+      
+      favoritesGrid.innerHTML = favoriteProducts.map(product => `
+        <div class="favorite-item" onclick="window.location.href='detail.html?id=${product.id}'">
+          <img src="${product.image}" alt="${product.title}">
+          <div class="info">
+            <div class="title">${product.title}</div>
+            <div class="price">¥${product.price.toFixed(2)}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+    
+    // 渲染最近浏览
+    function renderRecentViews() {
+      const viewsGrid = document.getElementById('views-grid');
+      
+      // 使用随机商品作为浏览记录
+      const recentProducts = products.slice(0, 5);
+      
+      viewsGrid.innerHTML = recentProducts.map(product => `
+        <div class="view-item" onclick="window.location.href='detail.html?id=${product.id}'">
+          <img src="${product.image}" alt="${product.title}">
+          <div class="price">¥${product.price.toFixed(2)}</div>
+        </div>
+      `).join('');
+    }
+    
+    // 绑定事件
+    function bindEvents() {
+      // 侧边栏菜单项点击事件
+      document.querySelectorAll('.sidebar-item').forEach(item => {
+        item.addEventListener('click', function() {
+          // 移除所有active状态
+          document.querySelectorAll('.sidebar-item').forEach(i => {
+            i.classList.remove('active');
+          });
+          
+          // 添加当前active状态
+          this.classList.add('active');
+          
+          const tab = this.dataset.tab;
+          handleTabClick(tab);
+        });
+      });
+      
+      // 退出登录
+      document.getElementById('logout-btn').addEventListener('click', function() {
+        if (confirm('确定要退出登录吗？')) {
+          logout();
+          setTimeout(() => {
+            window.location.href = 'login.html';
+          }, 1000);
+        }
+      });
+      
+      // 编辑资料按钮
+      document.getElementById('edit-profile-btn').addEventListener('click', function() {
+        showToast('编辑资料功能开发中...');
+      });
+      
+      // 账户设置按钮
+      document.getElementById('settings-btn').addEventListener('click', function() {
+        showToast('账户设置功能开发中...');
+      });
+      
+      // 功能项点击事件
+      document.querySelectorAll('.function-item').forEach(item => {
+        item.addEventListener('click', function() {
+          showToast('功能开发中...');
+        });
+      });
+      
+      // 订单快捷入口点击事件
+      document.querySelectorAll('.order-action').forEach(action => {
+        action.addEventListener('click', function() {
+          showToast('订单功能开发中...');
+        });
+      });
+    }
+    
+    // 处理标签页点击
+    function handleTabClick(tab) {
+      switch (tab) {
+        case 'orders':
+        case 'pending-payment':
+        case 'pending-shipment':
+        case 'pending-receipt':
+        case 'pending-review':
+        case 'refunds':
+          showToast('订单功能开发中...');
+          break;
+        case 'favorites':
+          // 滚动到收藏区域
+          document.getElementById('favorites-section').scrollIntoView({ behavior: 'smooth' });
+          break;
+        case 'footprints':
+          showToast('浏览记录功能开发中...');
+          break;
+        case 'coupons':
+          showToast('优惠券功能开发中...');
+          break;
+        case 'points':
+          showToast('积分中心功能开发中...');
+          break;
+        case 'profile':
+        case 'security':
+        case 'address':
+        case 'messages':
+          showToast('账户设置功能开发中...');
+          break;
+        default:
+          break;
+      }
+    }
+  </script>
+</body>
+</html>

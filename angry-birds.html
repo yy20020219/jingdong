@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>愤怒的小鸟 - HTML5</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Arial', sans-serif;
+            overflow: hidden;
+        }
+
+        #gameContainer {
+            position: relative;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        #gameCanvas {
+            display: block;
+            cursor: crosshair;
+        }
+
+        #ui {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(180deg, rgba(0,0,0,0.3) 0%, transparent 100%);
+            pointer-events: none;
+        }
+
+        .score-panel {
+            display: flex;
+            gap: 30px;
+        }
+
+        .score-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .score-label {
+            font-size: 12px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            opacity: 0.9;
+        }
+
+        .score-value {
+            font-size: 28px;
+            font-weight: bold;
+            color: #FFD700;
+            text-shadow: 2px 2px 0 #8B4513;
+        }
+
+        #restartBtn {
+            pointer-events: auto;
+            background: linear-gradient(180deg, #FF6B6B 0%, #EE5A5A 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 14px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 4px 0 #CC4444, 0 6px 10px rgba(0,0,0,0.3);
+            transition: all 0.1s ease;
+        }
+
+        #restartBtn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 0 #CC4444, 0 8px 12px rgba(0,0,0,0.3);
+        }
+
+        #restartBtn:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #CC4444, 0 3px 6px rgba(0,0,0,0.3);
+        }
+
+        #gameOver {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            text-align: center;
+            z-index: 100;
+        }
+
+        #gameOver.active {
+            display: flex;
+        }
+
+        .result-title {
+            font-size: 48px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            text-shadow: 3px 3px 0 #000;
+        }
+
+        .result-title.win {
+            color: #4CAF50;
+        }
+
+        .result-title.lose {
+            color: #FF5722;
+        }
+
+        .final-score {
+            font-size: 32px;
+            margin-bottom: 30px;
+            color: #FFD700;
+            text-shadow: 2px 2px 0 #8B4513;
+        }
+
+        .play-again {
+            background: linear-gradient(180deg, #4CAF50 0%, #388E3C 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 10px;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            box-shadow: 0 5px 0 #2E7D32, 0 8px 15px rgba(0,0,0,0.3);
+            transition: all 0.1s ease;
+        }
+
+        .play-again:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 0 #2E7D32, 0 10px 18px rgba(0,0,0,0.3);
+        }
+
+        .play-again:active {
+            transform: translateY(2px);
+            box-shadow: 0 3px 0 #2E7D32, 0 4px 8px rgba(0,0,0,0.3);
+        }
+
+        .instructions {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.6);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            pointer-events: none;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div id="gameContainer">
+        <canvas id="gameCanvas" width="1200" height="700"></canvas>
+        <div id="ui">
+            <div class="score-panel">
+                <div class="score-item">
+                    <span class="score-label">得分</span>
+                    <span class="score-value" id="score">0</span>
+                </div>
+                <div class="score-item">
+                    <span class="score-label">小猪</span>
+                    <span class="score-value" id="pigCount">3</span>
+                </div>
+                <div class="score-item">
+                    <span class="score-label">小鸟</span>
+                    <span class="score-value" id="birdCount">5</span>
+                </div>
+            </div>
+            <button id="restartBtn">重新开始</button>
+        </div>
+        <div class="instructions">
+            🎯 拖拽小鸟到弹弓上，松开发射！击中小猪+100分，击中砖块+10分
+        </div>
+        <div id="gameOver">
+            <div class="result-title" id="resultTitle">游戏结束</div>
+            <div class="final-score" id="finalScore">最终得分: 0</div>
+            <button class="play-again" id="playAgainBtn">再玩一次</button>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        const GRAVITY = 0.5;
+        const FRICTION = 0.99;
+        const BOUNCE = 0.6;
+        const MAX_SLINGSHOT_PULL = 150;
+        const LAUNCH_POWER = 0.15;
+
+        let gameState = {
+            score: 0,
+            birdsLeft: 5,
+            pigsLeft: 3,
+            isPlaying: true,
+            isDragging: false,
+            birdLaunched: false,
+            cameraX: 0
+        };
+
+        const slingshot = {
+            x: 200,
+            y: 500,
+            width: 30,
+            height: 120,
+            rubberBandY: 530
+        };
+
+        let birds = [];
+        let currentBird = null;
+        let launchedBird = null;
+        let blocks = [];
+        let pigs = [];
+        let particles = [];
+
+        class Bird {
+            constructor(x, y, radius) {
+                this.x = x;
+                this.y = y;
+                this.radius = radius;
+                this.vx = 0;
+                this.vy = 0;
+                this.mass = 1;
+                this.isActive = true;
+                this.trail = [];
+            }
+
+            update() {
+                if (!this.isActive) return;
+
+                if (launchedBird === this) {
+                    this.vy += GRAVITY;
+                    this.vx *= FRICTION;
+                    this.vy *= FRICTION;
+                    this.x += this.vx;
+                    this.y += this.vy;
+
+                    if (Math.abs(this.vx) > 1 || Math.abs(this.vy) > 1) {
+                        this.trail.push({ x: this.x, y: this.y, age: 0 });
+                        if (this.trail.length > 30) this.trail.shift();
+                    }
+
+                    this.trail.forEach(t => t.age++);
+                    this.trail = this.trail.filter(t => t.age < 30);
+
+                    if (this.x < -100 || this.x > canvas.width + 100 || this.y > canvas.height + 100) {
+                        this.isActive = false;
+                        checkGameState();
+                    }
+                }
+            }
+
+            draw() {
+                if (this.trail.length > 1) {
+                    ctx.strokeStyle = 'rgba(255, 100, 100, 0.5)';
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.moveTo(this.trail[0].x, this.trail[0].y);
+                    for (let i = 1; i < this.trail.length; i++) {
+                        ctx.lineTo(this.trail[i].x, this.trail[i].y);
+                    }
+                    ctx.stroke();
+                }
+
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                if (launchedBird === this) {
+                    ctx.rotate(Math.atan2(this.vy, this.vx));
+                }
+
+                ctx.fillStyle = '#DC143C';
+                ctx.beginPath();
+                ctx.arc(0, 0, this.radius, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#8B0000';
+                ctx.beginPath();
+                ctx.arc(0, 0, this.radius - 5, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#FF4500';
+                ctx.beginPath();
+                ctx.arc(-5, -5, this.radius * 0.3, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = 'white';
+                ctx.beginPath();
+                ctx.arc(-8, -3, 8, 0, Math.PI * 2);
+                ctx.arc(8, -3, 8, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#333';
+                ctx.beginPath();
+                ctx.arc(-6, -3, 4, 0, Math.PI * 2);
+                ctx.arc(10, -3, 4, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#FFD700';
+                ctx.beginPath();
+                ctx.moveTo(15, 5);
+                ctx.lineTo(25, 8);
+                ctx.lineTo(15, 11);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.fillStyle = '#8B4513';
+                ctx.beginPath();
+                ctx.moveTo(-12, -15);
+                ctx.lineTo(-18, -25);
+                ctx.lineTo(-10, -20);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.beginPath();
+                ctx.moveTo(-5, -18);
+                ctx.lineTo(-10, -30);
+                ctx.lineTo(-2, -23);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.restore();
+            }
+        }
+
+        class Block {
+            constructor(x, y, width, height, type) {
+                this.x = x;
+                this.y = y;
+                this.width = width;
+                this.height = height;
+                this.type = type;
+                this.vx = 0;
+                this.vy = 0;
+                this.mass = type === 'stone' ? 3 : type === 'wood' ? 1 : 0.5;
+                this.isActive = true;
+                this.angle = 0;
+                this.angularVel = 0;
+            }
+
+            update() {
+                if (!this.isActive) return;
+
+                this.vy += GRAVITY * this.mass;
+                this.vx *= FRICTION;
+                this.vy *= FRICTION;
+                this.angularVel *= 0.98;
+                this.angle += this.angularVel;
+                this.x += this.vx;
+                this.y += this.vy;
+
+                if (this.y + this.height > canvas.height - 50) {
+                    this.y = canvas.height - 50 - this.height;
+                    this.vy = -this.vy * BOUNCE * 0.5;
+                    this.angularVel *= 0.8;
+                }
+
+                if (Math.abs(this.vx) < 0.1 && Math.abs(this.vy) < 0.1) {
+                    this.vx = 0;
+                    this.vy = 0;
+                }
+            }
+
+            draw() {
+                ctx.save();
+                ctx.translate(this.x + this.width / 2, this.y + this.height / 2);
+                ctx.rotate(this.angle);
+
+                if (this.type === 'wood') {
+                    ctx.fillStyle = '#8B4513';
+                    ctx.fillRect(-this.width / 2, -this.height / 2, this.width, this.height);
+                    ctx.fillStyle = '#A0522D';
+                    ctx.fillRect(-this.width / 2 + 3, -this.height / 2 + 3, this.width - 6, this.height - 6);
+                    ctx.strokeStyle = '#6B3513';
+                    ctx.lineWidth = 1;
+                    for (let i = 0; i < 3; i++) {
+                        ctx.beginPath();
+                        ctx.moveTo(-this.width / 2 + 5, -this.height / 2 + (this.height / 4) * (i + 1));
+                        ctx.lineTo(this.width / 2 - 5, -this.height / 2 + (this.height / 4) * (i + 1));
+                        ctx.stroke();
+                    }
+                } else if (this.type === 'stone') {
+                    ctx.fillStyle = '#808080';
+                    ctx.fillRect(-this.width / 2, -this.height / 2, this.width, this.height);
+                    ctx.fillStyle = '#A0A0A0';
+                    ctx.fillRect(-this.width / 2 + 2, -this.height / 2 + 2, this.width - 4, this.height - 4);
+                    ctx.fillStyle = '#707070';
+                    ctx.fillRect(-this.width / 2, -this.height / 2, this.width, 3);
+                } else if (this.type === 'glass') {
+                    ctx.fillStyle = 'rgba(135, 206, 250, 0.6)';
+                    ctx.fillRect(-this.width / 2, -this.height / 2, this.width, this.height);
+                    ctx.strokeStyle = 'rgba(255, 255, 255, 0.8)';
+                    ctx.lineWidth = 2;
+                    ctx.strokeRect(-this.width / 2 + 1, -this.height / 2 + 1, this.width - 2, this.height - 2);
+                }
+
+                ctx.restore();
+            }
+        }
+
+        class Pig {
+            constructor(x, y, radius) {
+                this.x = x;
+                this.y = y;
+                this.radius = radius;
+                this.vx = 0;
+                this.vy = 0;
+                this.mass = 0.8;
+                this.isActive = true;
+                this.angle = 0;
+                this.angularVel = 0;
+                this.health = 1;
+                this.blinkTimer = 0;
+            }
+
+            update() {
+                if (!this.isActive) return;
+
+                this.blinkTimer++;
+                if (this.blinkTimer > 200) {
+                    this.blinkTimer = 0;
+                }
+
+                this.vy += GRAVITY * this.mass;
+                this.vx *= FRICTION;
+                this.vy *= FRICTION;
+                this.angularVel *= 0.98;
+                this.angle += this.angularVel;
+                this.x += this.vx;
+                this.y += this.vy;
+
+                if (this.y + this.radius > canvas.height - 50) {
+                    this.y = canvas.height - 50 - this.radius;
+                    this.vy = -this.vy * BOUNCE * 0.3;
+                    this.angularVel *= 0.7;
+                }
+
+                if (Math.abs(this.vx) < 0.1 && Math.abs(this.vy) < 0.1) {
+                    this.vx = 0;
+                    this.vy = 0;
+                }
+            }
+
+            draw() {
+                if (!this.isActive) return;
+
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.rotate(this.angle);
+
+                const isBlinking = this.blinkTimer > 195;
+
+                ctx.fillStyle = '#228B22';
+                ctx.beginPath();
+                ctx.arc(0, 0, this.radius, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#32CD32';
+                ctx.beginPath();
+                ctx.arc(-5, -5, this.radius * 0.5, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#228B22';
+                ctx.beginPath();
+                ctx.ellipse(-this.radius - 5, 0, 10, 8, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.ellipse(this.radius + 5, 0, 10, 8, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#FFB6C1';
+                ctx.beginPath();
+                ctx.ellipse(-this.radius - 5, 0, 5, 4, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.ellipse(this.radius + 5, 0, 5, 4, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = 'white';
+                ctx.beginPath();
+                ctx.ellipse(-10, -8, 10, isBlinking ? 2 : 10, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.ellipse(10, -8, 10, isBlinking ? 2 : 10, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                if (!isBlinking) {
+                    ctx.fillStyle = '#333';
+                    ctx.beginPath();
+                    ctx.arc(-8, -8, 5, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.beginPath();
+                    ctx.arc(12, -8, 5, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = 'white';
+                    ctx.beginPath();
+                    ctx.arc(-10, -10, 2, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.beginPath();
+                    ctx.arc(10, -10, 2, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                ctx.fillStyle = '#FFB6C1';
+                ctx.beginPath();
+                ctx.ellipse(0, 8, 12, 8, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#FF69B4';
+                ctx.beginPath();
+                ctx.ellipse(-4, 8, 3, 4, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.ellipse(4, 8, 3, 4, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.strokeStyle = '#333';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(0, 15, 5, 0.2, Math.PI - 0.2);
+                ctx.stroke();
+
+                ctx.restore();
+            }
+        }
+
+        class Particle {
+            constructor(x, y, color) {
+                this.x = x;
+                this.y = y;
+                this.vx = (Math.random() - 0.5) * 10;
+                this.vy = (Math.random() - 0.5) * 10 - 5;
+                this.radius = Math.random() * 5 + 2;
+                this.color = color;
+                this.life = 1;
+                this.decay = Math.random() * 0.03 + 0.02;
+            }
+
+            update() {
+                this.vy += GRAVITY * 0.5;
+                this.x += this.vx;
+                this.y += this.vy;
+                this.life -= this.decay;
+            }
+
+            draw() {
+                ctx.globalAlpha = this.life;
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.globalAlpha = 1;
+            }
+        }
+
+        function initLevel() {
+            birds = [];
+            blocks = [];
+            pigs = [];
+            particles = [];
+            currentBird = null;
+            launchedBird = null;
+
+            gameState = {
+                score: 0,
+                birdsLeft: 5,
+                pigsLeft: 3,
+                isPlaying: true,
+                isDragging: false,
+                birdLaunched: false,
+                cameraX: 0
+            };
+
+            for (let i = 0; i < 5; i++) {
+                birds.push(new Bird(100 - i * 60, 550, 20));
+            }
+            currentBird = birds[0];
+
+            const baseY = canvas.height - 50;
+
+            blocks.push(new Block(800, baseY - 40, 200, 40, 'wood'));
+            blocks.push(new Block(780, baseY - 80, 40, 40, 'wood'));
+            blocks.push(new Block(980, baseY - 80, 40, 40, 'wood'));
+
+            pigs.push(new Pig(900, baseY - 30, 25));
+
+            blocks.push(new Block(700, baseY - 20, 120, 20, 'stone'));
+            blocks.push(new Block(640, baseY - 100, 20, 80, 'wood'));
+            blocks.push(new Block(860, baseY - 100, 20, 80, 'wood'));
+            blocks.push(new Block(640, baseY - 120, 240, 20, 'stone'));
+
+            pigs.push(new Pig(760, baseY - 140, 25));
+
+            blocks.push(new Block(960, baseY - 80, 100, 80, 'wood'));
+            blocks.push(new Block(960, baseY - 120, 40, 40, 'glass'));
+            blocks.push(new Block(1020, baseY - 120, 40, 40, 'glass'));
+
+            pigs.push(new Pig(990, baseY - 160, 20));
+
+            updateUI();
+            hideGameOver();
+        }
+
+        function updateUI() {
+            document.getElementById('score').textContent = gameState.score;
+            document.getElementById('pigCount').textContent = gameState.pigsLeft;
+            document.getElementById('birdCount').textContent = gameState.birdsLeft;
+        }
+
+        function showGameOver(win) {
+            const gameOverDiv = document.getElementById('gameOver');
+            const resultTitle = document.getElementById('resultTitle');
+            const finalScore = document.getElementById('finalScore');
+
+            resultTitle.textContent = win ? '🎉 胜利！' : '😢 失败！';
+            resultTitle.className = 'result-title ' + (win ? 'win' : 'lose');
+            finalScore.textContent = `最终得分: ${gameState.score}`;
+            gameOverDiv.classList.add('active');
+        }
+
+        function hideGameOver() {
+            document.getElementById('gameOver').classList.remove('active');
+        }
+
+        function checkGameState() {
+            if (gameState.pigsLeft <= 0) {
+                gameState.isPlaying = false;
+                setTimeout(() => showGameOver(true), 1000);
+            } else if (gameState.birdsLeft <= 0 && !launchedBird) {
+                gameState.isPlaying = false;
+                setTimeout(() => showGameOver(false), 1000);
+            }
+        }
+
+        function createExplosion(x, y, color, count = 10) {
+            for (let i = 0; i < count; i++) {
+                particles.push(new Particle(x, y, color));
+            }
+        }
+
+        function checkCollisions() {
+            if (launchedBird && launchedBird.isActive) {
+                blocks.forEach(block => {
+                    if (!block.isActive) return;
+                    if (circleRectCollision(launchedBird, block)) {
+                        handleCollision(launchedBird, block);
+                        gameState.score += 10;
+                        createExplosion(launchedBird.x, launchedBird.y, '#8B4513', 5);
+                        updateUI();
+                    }
+                });
+
+                pigs.forEach(pig => {
+                    if (!pig.isActive) return;
+                    if (circleCircleCollision(launchedBird, pig)) {
+                        handlePigCollision(launchedBird, pig);
+                    }
+                });
+            }
+
+            blocks.forEach(block1 => {
+                if (!block1.isActive) return;
+                pigs.forEach(pig => {
+                    if (!pig.isActive) return;
+                    if (circleRectCollision(pig, block1)) {
+                        const speed = Math.sqrt(block1.vx * block1.vx + block1.vy * block1.vy);
+                        if (speed > 3) {
+                            pig.isActive = false;
+                            gameState.pigsLeft--;
+                            gameState.score += 100;
+                            createExplosion(pig.x, pig.y, '#228B22', 20);
+                            updateUI();
+                        }
+                    }
+                });
+            });
+
+            pigs.forEach(pig1 => {
+                if (!pig1.isActive) return;
+                pigs.forEach(pig2 => {
+                    if (!pig2.isActive || pig1 === pig2) return;
+                    if (circleCircleCollision(pig1, pig2)) {
+                        const speed = Math.sqrt(pig1.vx * pig1.vx + pig1.vy * pig1.vy);
+                        if (speed > 5) {
+                            pig2.isActive = false;
+                            gameState.pigsLeft--;
+                            gameState.score += 100;
+                            createExplosion(pig2.x, pig2.y, '#228B22', 20);
+                            updateUI();
+                        }
+                    }
+                });
+            });
+        }
+
+        function circleRectCollision(circle, rect) {
+            const cx = Math.max(rect.x, Math.min(circle.x, rect.x + rect.width));
+            const cy = Math.max(rect.y, Math.min(circle.y, rect.y + rect.height));
+            const dx = circle.x - cx;
+            const dy = circle.y - cy;
+            return dx * dx + dy * dy < circle.radius * circle.radius;
+        }
+
+        function circleCircleCollision(c1, c2) {
+            const dx = c2.x - c1.x;
+            const dy = c2.y - c1.y;
+            const dist = Math.sqrt(dx * dx + dy * dy);
+            return dist < c1.radius + c2.radius;
+        }
+
+        function handleCollision(bird, block) {
+            const speed = Math.sqrt(bird.vx * bird.vx + bird.vy * bird.vy);
+            if (speed > 2) {
+                block.vx = bird.vx * 0.8;
+                block.vy = bird.vy * 0.6;
+                block.angularVel = bird.vx * 0.05;
+            }
+
+            bird.vx = -bird.vx * BOUNCE;
+            bird.vy = -bird.vy * BOUNCE;
+        }
+
+        function handlePigCollision(bird, pig) {
+            const speed = Math.sqrt(bird.vx * bird.vx + bird.vy * bird.vy);
+            if (speed > 3) {
+                pig.isActive = false;
+                gameState.pigsLeft--;
+                gameState.score += 100;
+                createExplosion(pig.x, pig.y, '#228B22', 20);
+                updateUI();
+            } else {
+                pig.vx = bird.vx * 0.5;
+                pig.vy = bird.vy * 0.4;
+            }
+
+            bird.vx = -bird.vx * BOUNCE;
+            bird.vy = -bird.vy * BOUNCE;
+        }
+
+        function drawBackground() {
+            const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+            gradient.addColorStop(0, '#87CEEB');
+            gradient.addColorStop(0.6, '#B0E0E6');
+            gradient.addColorStop(1, '#90EE90');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            drawCloud(100, 80);
+            drawCloud(400, 120);
+            drawCloud(700, 60);
+            drawCloud(1000, 100);
+
+            ctx.fillStyle = '#228B22';
+            ctx.fillRect(0, canvas.height - 50, canvas.width, 50);
+
+            ctx.fillStyle = '#32CD32';
+            for (let i = 0; i < canvas.width; i += 20) {
+                ctx.beginPath();
+                ctx.moveTo(i, canvas.height - 50);
+                ctx.lineTo(i + 5, canvas.height - 65);
+                ctx.lineTo(i + 10, canvas.height - 50);
+                ctx.fill();
+            }
+
+            ctx.fillStyle = '#8B4513';
+            ctx.fillRect(canvas.width - 150, canvas.height - 250, 40, 200);
+            ctx.fillStyle = '#228B22';
+            ctx.beginPath();
+            ctx.arc(canvas.width - 130, canvas.height - 280, 80, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#32CD32';
+            ctx.beginPath();
+            ctx.arc(canvas.width - 150, canvas.height - 300, 60, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        function drawCloud(x, y) {
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+            ctx.beginPath();
+            ctx.arc(x, y, 30, 0, Math.PI * 2);
+            ctx.arc(x + 25, y - 10, 25, 0, Math.PI * 2);
+            ctx.arc(x + 50, y, 30, 0, Math.PI * 2);
+            ctx.arc(x + 25, y + 10, 20, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        function drawSlingshot() {
+            ctx.fillStyle = '#8B4513';
+            ctx.beginPath();
+            ctx.moveTo(slingshot.x - 20, canvas.height - 50);
+            ctx.lineTo(slingshot.x - 10, canvas.height - 50);
+            ctx.lineTo(slingshot.x, slingshot.y);
+            ctx.lineTo(slingshot.x - 15, slingshot.y);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.moveTo(slingshot.x + 20, canvas.height - 50);
+            ctx.lineTo(slingshot.x + 10, canvas.height - 50);
+            ctx.lineTo(slingshot.x + 40, slingshot.y);
+            ctx.lineTo(slingshot.x + 55, slingshot.y);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.strokeStyle = '#A0522D';
+            ctx.lineWidth = 3;
+            ctx.strokeRect(slingshot.x - 15, slingshot.y - 10, 10, 20);
+            ctx.strokeRect(slingshot.x + 45, slingshot.y - 10, 10, 20);
+
+            if (gameState.isDragging && currentBird && !gameState.birdLaunched) {
+                ctx.strokeStyle = '#8B0000';
+                ctx.lineWidth = 5;
+                ctx.lineCap = 'round';
+
+                ctx.beginPath();
+                ctx.moveTo(slingshot.x - 10, slingshot.y);
+                ctx.lineTo(currentBird.x, currentBird.y);
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.moveTo(slingshot.x + 50, slingshot.y);
+                ctx.lineTo(currentBird.x, currentBird.y);
+                ctx.stroke();
+            } else {
+                ctx.strokeStyle = '#8B0000';
+                ctx.lineWidth = 5;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(slingshot.x - 10, slingshot.y);
+                ctx.lineTo(slingshot.x + 50, slingshot.y);
+                ctx.stroke();
+            }
+        }
+
+        function getMousePos(e) {
+            const rect = canvas.getBoundingClientRect();
+            return {
+                x: e.clientX - rect.left,
+                y: e.clientY - rect.top
+            };
+        }
+
+        let mouseDown = false;
+        let mouseX = 0;
+        let mouseY = 0;
+
+        canvas.addEventListener('mousedown', (e) => {
+            if (!gameState.isPlaying) return;
+            const pos = getMousePos(e);
+            mouseDown = true;
+            mouseX = pos.x;
+            mouseY = pos.y;
+
+            if (currentBird && !gameState.birdLaunched) {
+                const dx = pos.x - currentBird.x;
+                const dy = pos.y - currentBird.y;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+                if (dist < currentBird.radius + 50) {
+                    gameState.isDragging = true;
+                }
+            }
+        });
+
+        canvas.addEventListener('mousemove', (e) => {
+            const pos = getMousePos(e);
+            mouseX = pos.x;
+            mouseY = pos.y;
+
+            if (gameState.isDragging && currentBird) {
+                const dx = pos.x - slingshot.x;
+                const dy = pos.y - slingshot.y;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+
+                if (dist > MAX_SLINGSHOT_PULL) {
+                    const angle = Math.atan2(dy, dx);
+                    currentBird.x = slingshot.x + Math.cos(angle) * MAX_SLINGSHOT_PULL;
+                    currentBird.y = slingshot.y + Math.sin(angle) * MAX_SLINGSHOT_PULL;
+                } else {
+                    currentBird.x = pos.x;
+                    currentBird.y = pos.y;
+                }
+            }
+        });
+
+        canvas.addEventListener('mouseup', () => {
+            if (gameState.isDragging && currentBird) {
+                const dx = slingshot.x - currentBird.x;
+                const dy = slingshot.y - currentBird.y;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+
+                if (dist > 20) {
+                    currentBird.vx = dx * LAUNCH_POWER;
+                    currentBird.vy = dy * LAUNCH_POWER;
+                    launchedBird = currentBird;
+                    gameState.birdLaunched = true;
+                    gameState.birdsLeft--;
+                    updateUI();
+                } else {
+                    currentBird.x = slingshot.x + 10;
+                    currentBird.y = slingshot.y;
+                }
+            }
+            gameState.isDragging = false;
+            mouseDown = false;
+        });
+
+        canvas.addEventListener('mouseleave', () => {
+            if (gameState.isDragging && currentBird) {
+                currentBird.x = slingshot.x + 10;
+                currentBird.y = slingshot.y;
+            }
+            gameState.isDragging = false;
+            mouseDown = false;
+        });
+
+        document.getElementById('restartBtn').addEventListener('click', initLevel);
+        document.getElementById('playAgainBtn').addEventListener('click', initLevel);
+
+        function update() {
+            if (!gameState.isPlaying) return;
+
+            birds.forEach(bird => bird.update());
+            blocks.forEach(block => block.update());
+            pigs.forEach(pig => pig.update());
+
+            particles.forEach(particle => particle.update());
+            particles = particles.filter(p => p.life > 0);
+
+            checkCollisions();
+
+            if (launchedBird && !launchedBird.isActive) {
+                launchedBird = null;
+                const activeBirds = birds.filter(b => b.isActive);
+                if (activeBirds.length > 0) {
+                    currentBird = activeBirds[0];
+                    if (!gameState.birdLaunched || !currentBird.vx) {
+                        currentBird.x = slingshot.x + 10;
+                        currentBird.y = slingshot.y;
+                    }
+                }
+                gameState.birdLaunched = false;
+                checkGameState();
+            }
+
+            if (currentBird && !gameState.birdLaunched && !gameState.isDragging) {
+                currentBird.x = slingshot.x + 10;
+                currentBird.y = slingshot.y;
+            }
+        }
+
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            drawBackground();
+            drawSlingshot();
+
+            blocks.forEach(block => block.draw());
+            pigs.forEach(pig => pig.draw());
+
+            birds.forEach(bird => {
+                if (bird.isActive) bird.draw();
+            });
+
+            particles.forEach(particle => particle.draw());
+
+            if (gameState.isDragging && currentBird) {
+                const dx = slingshot.x - currentBird.x;
+                const dy = slingshot.y - currentBird.y;
+                const power = Math.sqrt(dx * dx + dy * dy);
+                const maxPower = MAX_SLINGSHOT_PULL;
+                const percentage = Math.min(power / maxPower, 1);
+
+                ctx.fillStyle = `rgba(255, ${Math.floor(255 - 255 * percentage)}, 0, 0.8)`;
+                ctx.fillRect(20, 20, 200 * percentage, 20);
+                ctx.strokeStyle = 'white';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(20, 20, 200, 20);
+
+                ctx.fillStyle = 'white';
+                ctx.font = 'bold 14px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText(`力度: ${Math.floor(percentage * 100)}%`, 120, 55);
+
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
+                ctx.lineWidth = 2;
+                ctx.setLineDash([5, 5]);
+                ctx.beginPath();
+                ctx.moveTo(currentBird.x, currentBird.y);
+                let predX = currentBird.x;
+                let predY = currentBird.y;
+                let predVx = dx * LAUNCH_POWER;
+                let predVy = dy * LAUNCH_POWER;
+                for (let i = 0; i < 50; i++) {
+                    predVy += GRAVITY;
+                    predX += predVx;
+                    predY += predVy;
+                    ctx.lineTo(predX, predY);
+                }
+                ctx.stroke();
+                ctx.setLineDash([]);
+            }
+        }
+
+        function gameLoop() {
+            update();
+            draw();
+            requestAnimationFrame(gameLoop);
+        }
+
+        initLevel();
+        gameLoop();
+    </script>
+</body>
+</html>
